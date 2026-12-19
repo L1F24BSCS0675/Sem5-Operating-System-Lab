@@ -5,29 +5,21 @@
 // and in pthread_join(tid,parameter of return result from function)
 #include <stdio.h>
 #include <pthread.h>
-
-int result;
-
-void* square(void* arg)
+int square;
+void* f1(void* ptr)
 {
-    int num = *(int*)arg;
-
-    result = num * num;
-
-    return (void*)&result;//&result return the adress and (void*) convert that adress in void* because the function return type is void*
+    int num=*(int*)ptr;//typecast integer pointer * to retrive its value 
+    square=num*num;
+    return (void*)&square;// return ans by refernce and typecast it 
+    
 }
-
 int main()
 {
-    pthread_t t1;
-    int a = 5;
-    void* ans;// because return from the function with type (void*)
-
-    pthread_create(&t1, NULL, square, (void*)&a);
-
-    pthread_join(t1, &ans);// 
-
-    printf("Square = %d", *(int*)ans);
-
+    pthread_t tid;
+    int a=2;
+    void* res;// store the returned result who return in void*
+    pthread_create(&tid,NULL,&f1,(void*)&a);//typecast int void* &=pass by reference
+    pthread_join(tid,&res);// pass the res by reference 
+    printf("Square result =%d",*(int*)res);// print the square typecast it 
     return 0;
 }
