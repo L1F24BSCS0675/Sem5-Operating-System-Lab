@@ -1,0 +1,33 @@
+// pass parameter by using reference and typecast(void*) and return
+//from function by using reference(void*) 
+// extract value in main and function by using (int)* typecast than 
+//retrieve value by *(int*)
+// and in pthread_join(tid,parameter of return result from function)
+#include <stdio.h>
+#include <pthread.h>
+
+int result;
+
+void* square(void* arg)
+{
+    int num = *(int*)arg;
+
+    result = num * num;
+
+    return (void*)&result;//&result return the adress and (void*) convert that adress in void* because the function return type is void*
+}
+
+int main()
+{
+    pthread_t t1;
+    int a = 5;
+    void* ans;// because return from the function with type (void*)
+
+    pthread_create(&t1, NULL, square, (void*)&a);
+
+    pthread_join(t1, &ans);// 
+
+    printf("Square = %d", *(int*)ans);
+
+    return 0;
+}
