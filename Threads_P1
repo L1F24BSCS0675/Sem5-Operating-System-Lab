@@ -1,0 +1,17 @@
+// create worker thread and print any statment 
+#include<stdio.h>
+#include<pthread.h>
+
+void* f1(void* ptr)
+{
+    printf("I am a THREAD hehehe----");
+    return NULL;
+}
+int main()
+{
+    pthread_t tid1;
+    pthread_create(&tid1,NULL,&f1,NULL);
+    pthread_join(tid1,NULL);
+    
+ return 0;   
+}
