@@ -1,0 +1,21 @@
+// create worker thread and print the square of global variable  
+#include<stdio.h>
+#include<pthread.h>
+
+int square;
+void* f1(void* ptr)
+{
+    int num= *(int*)ptr;
+    square=num*num;
+    return NULL;
+}
+int main()
+{
+    pthread_t tid1;
+    int a=3;
+    pthread_create(&tid1,NULL,&f1,(void*)&a);
+    pthread_join(tid1,NULL);
+    printf("Square of %d = %d",a,square);
+    
+ return 0;   
+}
