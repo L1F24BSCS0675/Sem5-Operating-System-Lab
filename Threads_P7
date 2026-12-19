@@ -1,0 +1,42 @@
+#include <stdio.h>
+#include<pthread.h>
+
+int sum1=0;
+int sum2=0;
+void* f1(void* ptr)
+{
+    int* ar1=(int*)ptr;
+    for (int i=0;i<2;i++)
+    {
+        sum1+=ar1[i];
+    }
+    return NULL;
+}
+
+void* f2(void* ptr)
+{
+    int* ar2=(int*)ptr;
+    for (int i=0;i<2;i++)
+    {
+        sum2+=ar2[i];
+    }
+    return NULL;
+}
+int main()
+{
+ int arr[4]={1,2,3,4};
+ pthread_t tid1,tid2;
+ 
+ 
+ pthread_create(&tid1,NULL,&f1,(void*)arr);// dont use & because the arr store the adress of array 
+ pthread_join(tid1,NULL);
+ printf("Sum of first half array= %d\n",sum1);
+ 
+pthread_create(&tid2,NULL,&f2,(void*)&arr[2]);// here use & because send the adress but arr[2]give the value at index 2 
+ pthread_join(tid2,NULL);
+  printf("Sum of last half array= %d",sum2);
+ 
+    
+    
+    return 0;
+}
