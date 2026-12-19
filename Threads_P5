@@ -1,0 +1,39 @@
+// pass to the function or return from a fuction same 
+// method used  (VARIABLE)---->  int a ---- (void*)&a ---- *(int*)a
+// in case of (ARRAY)--------->  intarr --- (void*) arr --- (int*)arr
+#include <stdio.h>
+#include <pthread.h>
+
+int sum = 0;
+
+void* calculate(void* arg)
+{
+    // dont use here * because here we have full array and access every element through 
+    //its adress in case of variable only one value is retrieved 
+    
+    int* arr = (int*)arg;// array type integer pointer arr store the base adress
+
+    for(int i = 0; i < 5; i++)
+    {
+        sum = sum + arr[i];
+    }
+
+    return (void*)&sum;//typecast 
+}
+
+int main()
+{
+    pthread_t t1;
+
+    int arr[5] = {10, 20, 30, 40, 50};
+
+    void* ans;
+
+    pthread_create(&t1, NULL, &calculate, (void*)arr);// by default arr is passed by reference 
+
+    pthread_join(t1, &ans);
+
+    printf("Sum = %d", *(int*)ans);
+
+    return 0;
+}
