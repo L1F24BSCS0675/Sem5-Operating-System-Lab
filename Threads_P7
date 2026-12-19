@@ -36,7 +36,7 @@ pthread_create(&tid2,NULL,&f2,(void*)&arr[2]);// here use & because send the adr
  pthread_join(tid2,NULL);
   printf("Sum of last half array= %d",sum2);
  
-    
-    
+pthread_cancel(tid1);
+pthread_cancel(tid2);  
     return 0;
 }
