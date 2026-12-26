@@ -1,0 +1,122 @@
+#include<unistd.h>
+#include<stdlib.h>
+#include<pthread.h>
+#include<stdio.h>
+typedef struct
+{
+    int* A;
+    int* B;
+    int start;
+    int end;
+}SliceArgs;
+
+void* ans1(void* ptr)
+{
+    SliceArgs* s=ptr;
+    int mularr[3];
+    int j=0;
+    for(int i=s->start;i<=s->end;i++)
+    {
+        mularr[j]=s->A[i]*s->B[i];
+        j++;
+    }
+    int* sum1=malloc(sizeof(int));
+    *sum1=0;
+    for(int i=0;i<3;i++)
+    {
+        *sum1+=mularr[i];
+    }
+    return sum1;
+}
+
+
+void* ans2(void* ptr)
+{
+    SliceArgs* s2=ptr;//open the struct box 
+    int mularr2[3];// no need to use pointer simple array 
+    int j2=0;
+   
+    for(int i=s2->start;i<=s2->end;i++)
+    {
+        mularr2[j2]=s2->A[i] * s2->B[i];
+        j2++;
+    }
+    int* sum2=malloc(sizeof(int));
+     *sum2=0;
+    for(int i=0;i<3;i++)
+    {
+        *sum2+=mularr2[i];
+    }
+    return sum2;
+}
+
+/////////////////
+
+void* ans3(void* ptr)
+{
+    SliceArgs* s3=ptr;
+    int mularr3[3];
+    int j3=0;
+    
+    for(int i=s3->start;i<=s3->end;i++)
+    {
+        mularr3[j3]=s3->A[i]*s3->B[i];
+        j3++;
+    }
+    int* sum3=malloc(sizeof(int));
+    *sum3=0;
+    for(int i=0;i<3;i++)
+    {
+        *sum3+=mularr3[i];
+    }
+    return sum3;
+}
+int main()
+{
+    
+    int ar1[9]={1,1,1,1,1,1,1,1,1};
+    int ar2[9]={1,1,1,1,1,1,1,1,1};
+    SliceArgs s1,s2,s3;
+    s1.start=0;
+    s1.end=2;
+    s1.A=ar1;// no need to seprately assign values in the start end range 
+    s1.B=ar2;// assign full array but in function use bwtween start end values 
+    
+    //////////
+    s2.start=s1.end+1;
+    s2.end=5;
+    s2.A=ar1;
+    s2.B=ar2;
+    
+    //////////
+    s3.start=s2.end+1;
+    s3.end=8;
+    s3.A=ar1;
+    s3.B=ar2;
+    void* res1;
+    void* res2;
+    void* res3;
+    int total=0;
+   pthread_t t1,t2,t3;// first create threads create them together 
+   pthread_create(&t1,NULL,ans1,&s1);
+   pthread_create(&t2,NULL,ans2,&s2);
+   pthread_create(&t3,NULL,ans3,&s3);
+   pthread_join(t1,&res1);// join them together 
+   pthread_join(t2,&res2);
+   pthread_join(t3,&res3);
+    total=(int)res1+(int)res2+(int)res3;
+   printf("Sum of 3 pairs =%d \n",(int)res1);// print then together 
+   printf("Sum of 3 pairs =%d\n",(int)res2);
+   printf("Sum of 3 pairs =%d\n",(int)res3);
+   printf("Sum of all the products=%d\n",total);
+  
+   free(res1);
+   free(res2);
+   free(res3);
+ 
+   
+    
+    
+    
+   return 0; 
+}
