@@ -1,0 +1,98 @@
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int n;
+int arr[20][20];
+
+typedef struct
+{
+    int r;           //row index 
+    int *row;        //adress of every row 
+}Matrix;
+
+typedef struct       // fun return only one value so use struct 
+{
+    int sum;
+    int flag;
+}Result;
+
+void* sym(void* ptr)
+{
+    Result* res=malloc(sizeof(Result));   // ADD
+    res->sum=0;// add values of ans in struct obj 
+    res->flag=1;
+    for(int i=0;i<n;i++)
+    {
+        res->sum+=arr[i][i];              // diagonal sum of row1 
+        for(int j=0;j<n;j++)
+        {
+            if(arr[i][j]!=arr[j][i])
+            {
+                res->flag=0;
+                break;
+            }
+        }
+    }
+    return res;
+}
+
+void* matr(void* ptr)// sum of every row 
+{
+    Matrix *num=ptr;
+    int *sum=malloc(sizeof(int));
+    *sum=0;
+    for(int i=0;i<n;i++)
+    {
+        *sum+=num->row[i];
+    }
+    return sum;
+}
+
+int main(int argc,char*argv[])            
+{
+    printf("Enter n ");
+    scanf("%d",&n);
+
+    printf("Enter %d values\n",n*n);
+    for(int i=0;i<n;i++)
+    {
+        for(int j=0;j<n;j++)
+        {
+            scanf("%d",&arr[i][j]);
+        }
+    }
+
+    pthread_t tid[n],id;
+    Matrix m[n];
+    for(int i=0;i<n;i++)
+    {
+        m[i].r=i;
+        m[i].row=arr[i];
+        pthread_create(&tid[i],NULL,matr,&m[i]);// always create threads together 
+    }
+    pthread_create(&id,NULL,sym,NULL);   // seprate but create together  
+
+    int total=0;                          
+    for(int i=0;i<n;i++)
+    {
+        void* sum;
+        pthread_join(tid[i],&sum);
+        printf("Row %d Sum= %d\n",i,*(int*)sum);
+        total+=*(int*)sum;                
+        free(sum);
+    }
+    printf("Total Sum= %d\n",total);      
+
+    void*ans;//struct obj k liee 
+    pthread_join(id,&ans);// here ans get sum and flag from return struct obj
+    
+    Result* r=ans;   // return from function sum and flag                   
+    printf("Diagonal Sum= %d\n",r->sum);
+    if(r->flag==1)
+        printf("Symmetric\n");
+    else
+        printf("Not Symmetric\n");
+    free(ans);
+    return 0;
+}
