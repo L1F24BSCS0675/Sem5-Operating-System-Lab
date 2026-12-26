@@ -1,0 +1,84 @@
+#include <ctype.h>// isdigit() isalph  must add string and type library 
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct
+{
+    char *data;// type character for string adress and behave it like the integer indexes 
+    int start;
+    int end;
+}Assign;
+
+typedef struct
+{
+    int vowels;
+    int others;
+    int digits;
+}Count;
+
+void* res(void* ptr)
+{
+    Assign* a=ptr;
+    Count* c2=malloc(sizeof(Count));// return the pointer must allocate it memory 
+    c2->digits=0;
+    c2->vowels=0;
+    c2->others=0;
+    for(int i=a->start;i<a->end;i++)
+    {
+        if(isdigit(a->data[i]))   
+        {
+            c2->digits++;
+        }
+        else if(a->data[i]=='A'||a->data[i]=='E'||a->data[i]=='I'||a->data[i]=='O'||a->data[i]=='U'||
+            a->data[i]=='a'||a->data[i]=='e'||a->data[i]=='i'||a->data[i]=='o'||a->data[i]=='u')
+        {
+            c2->vowels++;
+        }
+        else
+        {
+            if(isalpha(a->data[i]))// void space in the consonants   
+            {
+                c2->others++;
+            }
+        }
+    }
+    
+    return c2;
+}
+
+int main(int argc,char* argv[])
+{
+ 
+   int k=4;
+   pthread_t tid[k];// 4 threads 
+   Assign a[k];// every thread struct object 
+   int words=(strlen(argv[1])/k);// total words pas in every thread 
+   for(int i=0;i<k;i++)
+   {
+       a[i].data=argv[1];
+       a[i].start=i*words;
+       a[i].end=a[i].start+words;
+       if(i==k-1)
+       {
+           a[i].end=strlen(argv[1]);
+       }
+       pthread_create(&tid[i],NULL,res,&a[i]);
+   }
+   int v=0,d=0,o=0;                         
+   for(int i=0;i<k;i++)
+   {
+       void* counter;
+       pthread_join(tid[i],&counter);
+       Count* c=counter;
+       printf("Thread %d have Vowels=%d Digits=%d others=%d\n",i,c->vowels,c->digits,c->others);
+       v+=c->vowels;                       
+       d+=c->digits;                       
+       o+=c->others;                        
+       free(counter);
+   }
+   printf("Total Vowels=%d Digits=%d Consonants=%d\n",v,d,o);  
+    
+    return 0;
+}
