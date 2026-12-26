@@ -1,0 +1,32 @@
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+
+void* add(void* ptr)
+{
+    int*num=ptr;// no need to typecast void* means accept any type it is here generic 
+    int* sum=malloc(sizeof(int));
+    *sum=0;
+    for(int i=0;i<3;i++)
+    {
+        *sum+=num[i];
+        
+    }
+    return sum;
+}
+
+
+int main()
+{
+    void* res;
+    int arr[3]={1,2,3};
+    pthread_t t1;
+    pthread_create(&t1, NULL,add,arr);// no need to array pass by reference 
+    pthread_join(t1,&res);
+    printf("Sum =%d",*(int*)res);
+    free(res);
+    
+    
+    return 0;
+}
