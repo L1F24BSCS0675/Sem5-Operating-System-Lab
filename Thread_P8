@@ -1,0 +1,28 @@
+// pass from main as a parameter than 
+// variable--- (void*)&a
+// array------ array
+//struct obj----& d
+// alawyas acces in function array and array in pointer like --- int*a=ptr(for variable)----int*arr=ptr(for array)
+
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+
+void* outp(void* ptr)
+{
+    int* a=ptr;// always use here pointer for array or for variables 
+    printf(" Value= %d",*a);// array==arr[1] but with variable use *a -- 
+}
+
+int main()
+{
+    int a=2;
+    pthread_t t1;
+    pthread_create(&t1, NULL,outp,(void*)&a);
+    pthread_join(t1,NULL);
+    
+    
+    
+    return 0;
+}
